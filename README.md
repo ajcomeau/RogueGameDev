@@ -5,6 +5,9 @@ Rogue C# is a re-creation of the original Rogue dungeon-crawler console game tha
 Find out more about the project on my site at:
 https://www.andrewcomeau.com/rogue-csharp-main/
 
+### 11/30/2026
+The game now uses a SQLite database to hold the Inventory and Monster lists. I'm still testing and need to add some error handling in but it seems to be working. I'm also working on a write up and new video of the process of adding the database to the project.  Future updates will add the scoreboard and other data to the database.
+
 ### 10/30/2026
 I'm working through a few last bugs before starting on the Rogue SQLite series where I'll be adding a SQLite database to the game to hold game data, a saved game and the scoreboard. Read more in the latest update at:
 https://www.andrewcomeau.com/programming/rogue-latest-update/ .
