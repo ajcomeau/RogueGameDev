@@ -23,7 +23,6 @@ public partial class RogueContext : DbContext
     public virtual DbSet<Monster> Monsters { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
         => optionsBuilder.UseSqlite("Datasource=.\\Data\\rogue.db");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -46,11 +45,14 @@ public partial class RogueContext : DbContext
             entity.ToTable("Inventory");
 
             entity.Property(e => e.InventoryId).HasColumnName("InventoryID");
-            entity.Property(e => e.PluralName).HasColumnType("NUMERIC");
-            entity.Property(e => e.RealName).HasColumnType("NUMERIC");
+            entity.Property(e => e.BackColor).HasDefaultValue("Black");
+            entity.Property(e => e.ForeColor).HasDefaultValue("Blue");
+            entity.Property(e => e.Probability).HasDefaultValue(50);
             entity.Property(e => e.TemplateId).HasColumnName("TemplateID");
 
-            entity.HasOne(d => d.InvCategoryNavigation).WithMany(p => p.Inventories).HasForeignKey(d => d.InvCategory);
+            entity.HasOne(d => d.InvCategoryNavigation).WithMany(p => p.Inventories)
+                .HasForeignKey(d => d.InvCategory)
+                .OnDelete(DeleteBehavior.ClientSetNull);
         });
 
         modelBuilder.Entity<Monster>(entity =>

@@ -1,4 +1,6 @@
-﻿using System.Collections.ObjectModel;
+﻿using RogueCSharp.Data;
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.Diagnostics.Eventing.Reader;
 using static RogueGame.GameTools;
 
@@ -517,9 +519,50 @@ namespace RogueGame
         /// These will be used to identify the item elsewhere and to order the items in the inventory listing.
         /// </summary>
         private void LoadInventory()
-        {
-            // TODO:  Add activate / deactivate messages to more inventory types.
-            this.invItems = new List<Inventory>()
+        {            
+            DataMgmt dm = new DataMgmt();
+            ImmutableList<DbInventory> inventoryList = dm.GetInventoryList();
+            GameInventory gInventory;
+            InvTemplateID template;
+           
+            this.invItems = new List<GameInventory>();
+            
+            foreach (DbInventory inv in inventoryList)
+            {
+                if (Enum.TryParse<InvTemplateID>(inv.TemplateId, true, out template))
+                {
+                    gInventory = new GameInventory(
+                        (RogueGame.Inventory.InvCategory)inv.InvCategory,
+                        template,
+                        inv.CodeName != null ? inv.CodeName : "",
+                        inv.RealName,
+                        inv.PluralName,
+                        inv.Identified != 0,
+                        inv.Groupable != 0,
+                        inv.Assigned != 0,
+                        inv.Wieldable != 0,
+                        inv.Cursed != 0,
+                        inv.Protected != 0,
+                        inv.AmorClass,
+                        inv.Increment,
+                        inv.DamageInc,
+                        inv.AccuracyInc,
+                        inv.MinDamage,
+                        inv.MaxDamage,
+                        inv.ThrowingBonus,
+                        inv.Probability,
+                        inv.SaleValue,
+                        new MapGlyph(inv.DisplayChar[0], Color.FromName(inv.ForeColor), Color.FromName(inv.BackColor)),
+                        inv.ActivateMsg != null ? inv.ActivateMsg : "",
+                        inv.DeactivateMsg != null ? inv.DeactivateMsg : ""
+                        );
+
+                    invItems.Add(gInventory);
+                }
+            }
+
+            /*
+            this.invItems = new List<GameInventory>()
             {
                 new Inventory(InvCategory.Amulet, InvTemplateID.TheAmulet, "The Amulet", "The Amulet", "The Amulets", true, false, false, true, false, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, new MapGlyph(AMULET.DisplayChar, Color.Yellow, Color.Black), "", ""),
                 new Inventory(InvCategory.Food, InvTemplateID.SomeFood, "some food", "some food", "rations of food", new MapGlyph('♣', Color.Red, Color.Black), 60, true),
@@ -602,6 +645,7 @@ namespace RogueGame
                 new Inventory(InvCategory.Ammunition, InvTemplateID.Dart, "dart", "dart", "darts", false, true, false, true, false,  false,0, 0, 0, 0, 1, 1, 2, 25, 0, new MapGlyph('↑', Color.Blue, Color.Black), "", ""),
                 new Inventory(InvCategory.Gold, InvTemplateID.Gold, "gold", "gold", "gold", true, true, false, false, false,  false, 0, 0, 0, 0, 0, 0, 0, 25, 0, new MapGlyph('*', Color.Gold, Color.Black), "", "")
             };
+            */
         }
         /// <summary>
         /// Generates grouped inventory listing for inventory display screen.

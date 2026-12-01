@@ -138,14 +138,18 @@ namespace RogueGame{
         /// <returns></returns>
         public List<MapGlyph> AllChars()
         {
+            Monster monsterList = new Monster(true);
+
             // Start with list of inventory MapGlyphs
             List<MapGlyph> retList = 
                 (from Inventory inv in GameInventory.InventoryItems 
                  select inv.DisplayCharacter).Distinct().ToList();
+
             // Add list of monster MapGlyphs
             retList.AddRange(
-                from Monster monster in Monster.Monsters 
+                from Monster monster in monsterList.Monsters
                 select monster.DisplayCharacter);
+
             // Add some room interior items.
             retList.AddRange(AMULET, GOLD, STAIRWAY, TRAP, ROOM_INT);
 
@@ -338,6 +342,7 @@ namespace RogueGame{
         /// <param name="spaces">List of MapSpace objects in which monsters may be placed.</param>
         public void AddMonsters(int Number, List<MapSpace>? spaces = null)
         {
+            Monster monsterList = new Monster(true);
             Monster? spawned;
             MapSpace? itemSpace;
             MapSpace? playerSpace = CurrentPlayer.Location;
@@ -350,7 +355,7 @@ namespace RogueGame{
             {
                 do
                 {
-                    spawned = Monster.SpawnMonster(CurrentLevel);
+                    spawned = monsterList.SpawnMonster(CurrentLevel);
                 } while (spawned == null);
 
                 // Place monster on map. If the spaces are not specified, then make sure

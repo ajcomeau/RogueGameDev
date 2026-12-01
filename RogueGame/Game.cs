@@ -306,7 +306,7 @@ namespace RogueGame
         /// </summary>
         public string DisplayInventory()
         {
-            string screenText = "\nInventory:\n";
+            string screenText = "\n\nInventory:\n";
             
             // Build list of player's inventory and display.
             foreach (InventoryLine line in InventoryDisplay(CurrentPlayer.CharacterInventory))

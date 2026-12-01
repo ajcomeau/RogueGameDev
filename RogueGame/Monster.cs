@@ -1,6 +1,7 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 using System.Data;
-using static RogueGame.Inventory;
+using RogueCSharp.Data;
 
 namespace RogueGame
 {
@@ -13,8 +14,9 @@ namespace RogueGame
         /// <summary>
         /// Monster templates - program grabs these at random to spawn new monsters on map.
         /// </summary>
-        private static List<Monster> monsterInc = new List<Monster>()
-        {
+
+        private List<Monster> monsterInc = new List<Monster>();
+        /*{
             new Monster("Aquator"       , 5, 40, 5, 22, 7, 15, 50, 1, 1,  new MapGlyph('A',  Color.LightGray,  Color.Black), 85,  Aquator,  true, 35,  false),
             new Monster("Bat"           , 1, 8, 3, 2, 1, 5, 50, 1, 2,  new MapGlyph('B',  Color.LightGray,  Color.Black), 0,  null,  true, 35,  false),
             new Monster("Centaur"       , 4, 32, 6, 26, 8, 17, 50, 3, 12,  new MapGlyph('C',  Color.LightGray,  Color.Black), 0,  null,  true, 95,  false),
@@ -42,11 +44,62 @@ namespace RogueGame
             new Monster("Yeti"          , 4, 32, 5, 26, 12, 21, 50, 2, 15,  new MapGlyph('Y',  Color.LightGray,  Color.Black), 0,  null,  true, 35,  false),
             new Monster("Zombie"        , 2, 16, 5, 13, 7, 14, 50, 1, 8,  new MapGlyph('Z',  Color.LightGray,  Color.Black), 0,  null,  true, 50,  false)
         };
+        */
+        
+        public void LoadMonsters()
+        {
+            DataMgmt dm = new DataMgmt();
+            ImmutableList<DbMonster> monsterList = dm.GetMonsterList();
+            GameMonster gMonster;            
+
+            foreach (DbMonster monster in monsterList)
+            {
+                gMonster = new GameMonster(
+                    monster.CharacterName,
+                    monster.MinStartingHp,
+                    monster.MaxStartingHp,
+                    monster.ArmorClass,
+                    monster.ExpReward,
+                    monster.MinLevel,
+                    monster.MaxLevel,
+                    monster.AppearanceProb,
+                    monster.MinAttackDmg,
+                    monster.MaxAttackDmg,
+                    new MapGlyph(monster.DisplayChar[0], Color.FromName(monster.ForeColor), Color.FromName(monster.BackColor)),
+                    monster.SpecialAttackProb,
+                    monster.SpecialAttack != null ? GetAction(monster.SpecialAttack) : null,
+                    (monster.Aggressive != 0),
+                    monster.Inertia,
+                    (monster.CanRegenerate != 0)
+                    );
+
+                monsterInc.Add(gMonster);
+            }
+        }
+
+        private static Func<Monster, Character, int, string>? GetAction(string methodName)
+        {
+            var method = typeof(Monster).GetMethod(
+                methodName,
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic |
+                System.Reflection.BindingFlags.Static
+            );
+
+            if (method != null)
+                return (Func<Monster, Character, int, string>)Delegate.CreateDelegate(
+                    typeof(Func<Monster, Character, int, string>),
+                    method
+                );
+            else
+                return null;
+        }
+
 
         /// <summary>
         /// Read-only collection of monster templates.
         /// </summary>
-        public static ReadOnlyCollection<Monster> Monsters => monsterInc.AsReadOnly();
+        public ReadOnlyCollection<Monster> Monsters => monsterInc.AsReadOnly();
         /// <summary>
         /// Min limit for starting HP to be determined randomly.
         /// </summary>
@@ -189,6 +242,17 @@ namespace RogueGame
             this.CharacterInventory = new List<Inventory>();            
         }
         /// <summary>
+        /// Blank monster object for access to list of monsters
+        /// and functions.
+        /// </summary>
+        /// <param name="LoadMonsterList"></param>
+        public Monster(bool LoadMonsterList)
+        {
+            if (LoadMonsterList)
+                LoadMonsters();
+        }
+
+        /// <summary>
         /// Returns the special attack probability for the 
         /// specified monster.
         /// </summary>
@@ -197,7 +261,6 @@ namespace RogueGame
         public static int AttackProb(Character original)
         {
             int returnVal = 0;
-            List<Monster> monsterList = Monsters.ToList();
             Monster? monster = null;
 
             // Get the monster depending on what was passed.
@@ -223,7 +286,7 @@ namespace RogueGame
         /// <param name="Location">MapSpace where items should be placed.</param>
         /// <param name="Probability">Returns items with probability occurrence below this limit.</param>
         /// <returns></returns>
-        public static Monster? SpawnMonster(int LevelNumber)
+        public Monster? SpawnMonster(int LevelNumber)
         {
             Monster? returnVal = null;
             int probabilityTotal;

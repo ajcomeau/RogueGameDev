@@ -1,7 +1,9 @@
-﻿namespace RogueGame
+﻿using System.Runtime.InteropServices.Marshalling;
+
+namespace RogueGame
 {
     public static class GameTools
-    {
+    {        
         #region MapConstants
         /// <summary>
         /// Horizontal wall piece
