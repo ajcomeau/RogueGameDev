@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using System.Diagnostics;
 using static RogueGame.Game;
 
@@ -21,17 +22,26 @@ namespace RogueGame
 
         private void StartGame(string PlayerName = "")
         {
-            if (PlayerName.Length > 0)
+            try
             {
-                currentGame = new Game(txtName.Text);
-                listStatus.DataSource = currentGame.StatusList;
-                pnlName.Visible = false;
-                pnlName.Enabled = false;
-                lblStats.Text = currentGame.StatsDisplay();
-                this.Invalidate(true);  // Invalidate to draw map.
+                if (PlayerName.Length > 0)
+                {
+                    currentGame = new Game(txtName.Text);
+                    listStatus.DataSource = currentGame.StatusList;
+                    pnlName.Visible = false;
+                    pnlName.Enabled = false;
+                    lblStats.Text = currentGame.StatsDisplay();
+                    this.Invalidate(true);  // Invalidate to draw map.
+                }
+                else
+                    MessageBox.Show("Please enter a name for your character.");
             }
-            else
-                MessageBox.Show("Please enter a name for your character.");
+            catch (SqliteException)
+            {
+                MessageBox.Show("The program data (rogue.db) could not be accessed or is incomplete. Please check your installion and re-install if necessary.", 
+                    "Data error", MessageBoxButtons.OK);
+            }
+
         }
 
 

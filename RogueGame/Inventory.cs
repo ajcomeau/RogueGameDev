@@ -1,4 +1,5 @@
-﻿using RogueCSharp.Data;
+﻿using Microsoft.Data.Sqlite;
+using RogueCSharp.Data;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Diagnostics.Eventing.Reader;
@@ -521,12 +522,12 @@ namespace RogueGame
         private void LoadInventory()
         {            
             DataMgmt dm = new DataMgmt();
-            ImmutableList<DbInventory> inventoryList = dm.GetInventoryList();
+            ImmutableList<DbInventory> inventoryList = dm.GetInventoryList(); 
             GameInventory gInventory;
             InvTemplateID template;
            
             this.invItems = new List<GameInventory>();
-            
+
             foreach (DbInventory inv in inventoryList)
             {
                 if (Enum.TryParse<InvTemplateID>(inv.TemplateId, true, out template))
@@ -560,6 +561,7 @@ namespace RogueGame
                     invItems.Add(gInventory);
                 }
             }
+
         }
         /// <summary>
         /// Generates grouped inventory listing for inventory display screen.

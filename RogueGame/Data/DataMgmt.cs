@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Immutable;
 
 namespace RogueCSharp.Data
@@ -17,6 +18,7 @@ namespace RogueCSharp.Data
 
         public ImmutableList<Models.Inventory> GetInventoryList()
         {
+
             rcData.Inventories.Load();
             ImmutableList<Models.Inventory> InventoryList = rcData.Inventories.Local.ToImmutableList();
 
