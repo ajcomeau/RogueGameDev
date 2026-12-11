@@ -41,6 +41,10 @@ namespace RogueGame
                 MessageBox.Show("The program data (rogue.db) could not be accessed or is incomplete. Please check your installion and re-install if necessary.", 
                     "Data error", MessageBoxButtons.OK);
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Program error", MessageBoxButtons.OK);
+            }
 
         }
 
